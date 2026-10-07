@@ -7,6 +7,7 @@ Enables AI agents (Claude, Cursor, Hermes, Cline) to generate sovereign, zero-eg
 import sys
 import json
 from pathlib import Path
+from foundry import STACKS, SiteSpec, audit_project, compile_project
 from webgen_engine import TEMPLATES, generate_site, generate_master_artifacts
 
 TOOLS = [
@@ -64,6 +65,54 @@ TOOLS = [
                 },
             },
             "required": ["template", "output_dir"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "webgen_search_presets",
+        "description": "Search the studio website catalog. Pick a preset id before compiling.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "category": {"type": "string"},
+                "limit": {"type": "integer"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "webgen_compile_project",
+        "description": "Compile an HTML, Astro, React, or React+MUI project with SEO, AEO, WebMCP, a local MCP server, WebGPU, and Netlify headers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "template": {"type": "string", "enum": list(TEMPLATES.keys())},
+                "preset": {
+                    "type": "string",
+                    "description": "Studio catalog preset id. When set, this choice is locked before any file is written.",
+                },
+                "stack": {"type": "string", "enum": list(STACKS)},
+                "theme": {"type": "string", "enum": ["gold", "cyberpunk", "matrix", "minimal"]},
+                "name": {"type": "string"},
+                "site_url": {"type": "string", "description": "Absolute https canonical origin"},
+                "output_dir": {"type": "string"},
+                "google_site_verification": {"type": "string"},
+                "bing_site_verification": {"type": "string"},
+            },
+            "required": ["template", "stack", "output_dir"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "webgen_audit_project",
+        "description": "Score a compiled project for document, crawler, answer-engine, agent, and Netlify invariants.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "output_dir": {"type": "string"},
+            },
+            "required": ["output_dir"],
             "additionalProperties": False,
         },
     },
@@ -160,6 +209,62 @@ def handle_request(req: dict) -> dict:
                             }
                         ]
                     },
+                }
+            except Exception as e:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "isError": True,
+                    "error": {"code": -32603, "message": str(e)},
+                }
+
+        if name == "webgen_search_presets":
+            from foundry.brief import search_presets
+            found = search_presets(
+                str(args.get("query") or ""),
+                str(args.get("category") or ""),
+                limit=int(args.get("limit") or 20),
+            )
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "result": {"content": [{"type": "text", "text": json.dumps(found)}]},
+            }
+
+        if name == "webgen_compile_project":
+            try:
+                spec = SiteSpec.from_mapping(args)
+                compiled = compile_project(spec, args.get("output_dir") or "./dist/site")
+                report = audit_project(compiled["output_dir"])
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {
+                        "content": [{
+                            "type": "text",
+                            "text": json.dumps({
+                                "status": "success" if report["healthy"] else "audit-failed",
+                                "compiled": compiled,
+                                "audit": {"score": report["score"], "healthy": report["healthy"], "passed": report["passed"], "total": report["total"]},
+                            }),
+                        }]
+                    },
+                }
+            except Exception as e:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "isError": True,
+                    "error": {"code": -32603, "message": str(e)},
+                }
+
+        if name == "webgen_audit_project":
+            try:
+                report = audit_project(args.get("output_dir") or ".")
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {"content": [{"type": "text", "text": json.dumps(report)}]},
                 }
             except Exception as e:
                 return {

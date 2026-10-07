@@ -1,6 +1,6 @@
 # 🌐 Zoth WebGen Studio & Autonomous Site Foundry
 
-[![Version](https://img.shields.io/badge/version-2.4.0-00f0ff?style=for-the-badge&logo=target&logoColor=white)](https://github.com/NullAITech/zoth-webgen)
+[![Version](https://img.shields.io/badge/version-3.0.0-00f0ff?style=for-the-badge&logo=target&logoColor=white)](https://github.com/NullAITech/zoth-webgen)
 [![License](https://img.shields.io/badge/license-Apache%202.0-e8c872?style=for-the-badge&logo=apache&logoColor=black)](LICENSE)
 [![Zero-Egress](https://img.shields.io/badge/security-Zero--Egress%20Air--Gapped-34d399?style=for-the-badge&logo=safari&logoColor=white)](https://github.com/NullAITech/zoth-studio-v2)
 [![Polyglot](https://img.shields.io/badge/exports-React%20%7C%20Astro%20%7C%20Svelte%20%7C%20Vue%20%7C%20HTML5-bd34fe?style=for-the-badge&logo=vuedotjs&logoColor=white)](https://github.com/NullAITech/zoth-webgen)
@@ -99,6 +99,23 @@ zoth webgen "Dark portfolio for an AI security researcher" --theme=cyberpunk --f
 ```bash
 python3 webgen_engine.py --template=saas-dashboard --out=./dist/index.html
 
+# Lock a studio catalog preset before the files are written.
+python3 webgen_engine.py \
+  --preset=Hampton-Roads-Lawn-Care \
+  --stack=html \
+  --site-url=https://lawns.example.com \
+  --project=./dist/lawns
+
+# Full project: HTML, Astro, React, or React + MUI.
+# Writes Netlify config, robots, sitemap, llms.txt, WebMCP, a local MCP server, and a WebGPU path.
+python3 webgen_engine.py \
+  --stack=astro \
+  --template=documentation-hub \
+  --theme=minimal \
+  --name="Northwind Docs" \
+  --site-url=https://docs.example.com \
+  --project=./dist/northwind
+
 # Run automated test suite
 python3 -m pytest -v
 ```
@@ -121,8 +138,13 @@ Zoth WebGen exports a zero-egress Model Context Protocol (MCP) JSON-RPC 2.0 stdi
 ```
 
 #### Available MCP Endpoints:
-- `webgen_list_templates`: Catalog of all sovereign layout templates.
-- `webgen_generate_site`: Generate a high-contrast dark/gold sovereign HTML site into a target file.
+- `webgen_list_templates`: Catalog of layout templates.
+- `webgen_generate_site`: Write one template's HTML file.
+- `webgen_generate_master_artifacts`: Write the prompt, instructions, blueprint, and llms.txt notes.
+- `webgen_compile_project`: Compile `html`, `astro`, `react`, or `react-mui` with the search and agent files, then audit the result.
+- `webgen_audit_project`: Re-score a directory produced by the compiler.
+
+Stacks share one document: semantic HTML, a CSS file, deferred JavaScript, Netlify headers, `robots.txt` (Google, Bing, Perplexity), `sitemap.xml`, schema.org `@graph`, `llms.txt`, WebMCP at `/.well-known/webmcp.json`, a stdio MCP server at `mcp/server.py`, and a WebGPU canvas that paints only when an adapter exists. Google and Bing verification tokens are optional `--google-verify` and `--bing-verify` flags.
 
 ---
 
@@ -132,6 +154,8 @@ Zoth WebGen exports a zero-egress Model Context Protocol (MCP) JSON-RPC 2.0 stdi
 zoth-webgen/
 ├── index.html            # Standalone interactive WebGen Studio UI
 ├── webgen_engine.py      # Universal Python site generation engine
+├── foundry/craft.py      # Family palettes, ledes, plates, and button labels
+├── .cursor/skills/zoth-webgen-craft/SKILL.md
 ├── package.json          # Node.js project manifest & scripts
 ├── LICENSE               # Apache 2.0 License
 └── README.md             # Documentation & specifications

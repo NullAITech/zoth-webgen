@@ -34,7 +34,8 @@ def test_generate_site():
         assert out_file.exists()
         content = out_file.read_text(encoding="utf-8")
         assert "Sovereign SaaS Dashboard" in content
-        assert "ZERO-EGRESS" in content
+        assert "12.4" not in content
+        assert 'id="main"' in content
 
 def test_generate_master_artifacts():
     with tempfile.TemporaryDirectory() as tmpdir:

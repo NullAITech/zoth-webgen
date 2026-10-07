@@ -65,12 +65,7 @@
       color: var(--gold);
       font-weight: 700;
     }
-    .hero {
-      padding: 3rem 2rem 2rem;
-      text-align: center;
-      max-width: 900px;
-      margin: 0 auto;
-    }
+    .hero { display: none; }
     .hero h2 {
       font-family: var(--font-serif);
       font-size: clamp(2rem, 4vw, 3rem);
@@ -84,16 +79,20 @@
     }
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(360px, 460px) 1fr;
-      gap: 2rem;
-      max-width: 1600px;
-      margin: 0 auto;
-      padding: 1.5rem 2rem 5rem;
+      grid-template-columns: minmax(320px, 400px) 1fr;
+      gap: 1rem;
+      max-width: none;
+      margin: 0;
+      padding: 0.75rem 1rem 1rem;
       width: 100%;
+      height: calc(100vh - 148px);
+      min-height: 640px;
     }
     @media (max-width: 1024px) {
-      .main-grid { grid-template-columns: 1fr; }
+      .main-grid { grid-template-columns: 1fr; height: auto; }
     }
+    .main-grid > div:first-child { overflow: auto; min-height: 0; }
+    .preview-pane { height: 100%; min-height: 0; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -139,6 +138,7 @@
       cursor: pointer;
       transition: all 0.2s;
     }
+    button.chip { font: inherit; cursor: pointer; }
     .chip:hover, .chip.active {
       border-color: var(--gold);
       color: var(--gold-light);
@@ -181,6 +181,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       background: var(--surface-elevated);
       padding: 0.75rem 1.25rem;
       border-top-left-radius: 1.25rem;
@@ -209,8 +211,9 @@
     }
     .viewport-frame {
       flex: 1;
-      min-height: 580px;
-      background: #000;
+      min-height: 0;
+      height: 100%;
+      background: #05060a;
       border: 1px solid var(--border);
       border-bottom-left-radius: 1.25rem;
       border-bottom-right-radius: 1.25rem;
@@ -218,18 +221,36 @@
       display: flex;
       justify-content: center;
       align-items: stretch;
-      padding: 1rem;
+      padding: 0;
     }
     iframe {
       width: 100%;
       height: 100%;
-      min-height: 560px;
+      min-height: 0;
+      height: 100%;
       border: none;
       background: #08080B;
-      border-radius: 0.75rem;
+      border-radius: 0 0 1.1rem 1.1rem;
       transition: width 0.3s ease;
     }
-    .funnel-banner {
+    .swatches { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .swatches span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .swatches i {
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .funnel-banner { display: none; }
+    .funnel-banner-off {
       background: linear-gradient(180deg, rgba(212,175,55,0.08) 0%, rgba(16,18,26,0.95) 100%);
       border: 1px solid var(--border);
       border-radius: 1.25rem;
@@ -296,38 +317,57 @@
       <!-- STEP 1: Ideation & Prompt -->
       <div class="card">
         <div class="step-title"><span class="section-num">1</span> What should it be?</div>
-        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.75rem;">Pick a starter layout preset or write custom specifications:</p>
-        <div class="chips" id="presetChips">
-          <div class="chip active" onclick="selectPreset('saas')">SaaS Dashboard</div>
-          <div class="chip" onclick="selectPreset('portfolio')">Cyberpunk Portfolio</div>
-          <div class="chip" onclick="selectPreset('swarm')">AI Swarm Console</div>
-          <div class="chip" onclick="selectPreset('docs')">Developer Docs Hub</div>
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.75rem;">Choose a studio preset first. The pages, form, and Netlify services are locked from that choice.</p>
+        <input type="search" id="presetSearch" placeholder="Search the catalog. The first match becomes the site." autocomplete="off">
+        <p id="presetCount" style="color:var(--text-muted); font-size:0.8rem; margin:0.45rem 0 0;">182 presets</p>
+        <div id="presetResults" class="chips"></div>
+        <p id="presetChosen" style="color:var(--gold); font-size:0.85rem; margin:0.5rem 0 0.75rem;">No catalog preset selected.</p>
+        <div class="chips" id="familyChips">
+          <button type="button" class="chip active" data-category="">All</button>
+          <button type="button" class="chip" data-category="01-clients-services">Service</button>
+          <button type="button" class="chip" data-category="06-learning-courses">Course</button>
+          <button type="button" class="chip" data-category="09-games-experiments">Game</button>
+          <button type="button" class="chip" data-category="08-crypto-web3">Web3</button>
+          <button type="button" class="chip" data-category="13-creative-media">Studio</button>
+          <button type="button" class="chip" data-category="04-web-apps-saas">Software</button>
         </div>
-        <textarea id="promptInput" rows="3">Dark mode SaaS dashboard with golden telemetry metrics, latency tracker, and air-gapped zero-egress status.</textarea>
+        <textarea id="promptInput" rows="3" placeholder="Optional. A sentence of at least 50 characters replaces the preset introduction."></textarea>
       </div>
 
       <!-- STEP 2: Name & Theme -->
       <div class="card">
         <div class="step-title"><span class="section-num">2</span> Brand Look & Aesthetic</div>
-        <input type="text" id="siteNameInput" value="sovereign-matrix" placeholder="Site name (e.g. cyber-vault)">
-        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.75rem;">Select visual token theme:</p>
-        <div class="chips">
-          <div class="chip active" onclick="setTheme('gold', this)">Sovereign Gold</div>
-          <div class="chip" onclick="setTheme('cyberpunk', this)">Cyberpunk Neon</div>
-          <div class="chip" onclick="setTheme('matrix', this)">Matrix Terminal</div>
-          <div class="chip" onclick="setTheme('minimal', this)">Minimalist Slate</div>
+        <input type="text" id="siteNameInput" value="" placeholder="Site name">
+        <p style="color:var(--text-muted); font-size:0.85rem; margin:0.75rem 0 0.5rem;">The preset locks the palette.</p>
+        <div id="paletteLock" class="swatches"></div>
+      </div>
+
+      <!-- STEP 3: Stack -->
+      <div class="card">
+        <div class="step-title"><span class="section-num">3</span> Stack</div>
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.75rem;">HTML, Astro, React, or React with MUI. Every stack ships the same search and agent files.</p>
+        <div class="chips" id="stackChips">
+          <div class="chip active" data-stack="html" onclick="setStack('html', this)">HTML</div>
+          <div class="chip" data-stack="astro" onclick="setStack('astro', this)">Astro</div>
+          <div class="chip" data-stack="react" onclick="setStack('react', this)">React</div>
+          <div class="chip" data-stack="react-mui" onclick="setStack('react-mui', this)">React + MUI</div>
         </div>
       </div>
 
-      <!-- STEP 3: Generate Trigger -->
-      <button class="btn-gold" onclick="generatePreview()">⚡ Synthesize &amp; Refresh Preview</button>
+      <button class="btn-gold" onclick="generatePreview()">Synthesize &amp; refresh preview</button>
 
     </div>
 
     <!-- RIGHT: Live Sneak-Peek Viewport -->
     <div class="preview-pane">
       <div class="device-bar">
-        <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--gold);">LIVE SNEAK-PEEK PREVIEW</span>
+        <span id="auditScore" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--gold);">LIVE PREVIEW</span>
+        <div class="device-toggles" id="pageChips">
+          <button type="button" class="device-btn active" data-page="home">Home</button>
+          <button type="button" class="device-btn" data-page="work">Work</button>
+          <button type="button" class="device-btn" data-page="about">About</button>
+          <button type="button" class="device-btn" data-page="contact">Contact</button>
+        </div>
         <div class="device-toggles">
           <button class="device-btn active" onclick="setViewport('100%', this)">Desktop</button>
           <button class="device-btn" onclick="setViewport('768px', this)">Tablet</button>
@@ -359,63 +399,59 @@
   </section>
 
   <script>
-    const presets = {
-      saas: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <style>
-    body { background: #08080B; color: #F8FAFC; font-family: ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 2rem; }
-    .header { border-bottom: 1px solid rgba(212,175,55,0.25); padding-bottom: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
-    .badge { background: rgba(212,175,55,0.15); color: #D4AF37; padding: 0.35rem 0.75rem; border-radius: 9999px; font-family: monospace; font-size: 0.75rem; border: 1px solid rgba(212,175,55,0.3); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; }
-    .card { background: #12131C; border: 1px solid rgba(212,175,55,0.2); border-radius: 1rem; padding: 1.25rem; }
-    .val { font-size: 1.75rem; font-weight: 800; color: #D4AF37; font-family: monospace; margin-top: 0.5rem; }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div>
-      <span class="badge">ZOTH SOVEREIGN RUNTIME</span>
-      <h1 style="margin: 0.5rem 0 0; font-size: 1.8rem;">Sovereign SaaS Dashboard</h1>
-    </div>
-    <button style="background:#D4AF37; border:none; padding:0.6rem 1.2rem; font-weight:800; border-radius:0.5rem; cursor:pointer;">Deploy</button>
-  </div>
-  <div class="grid">
-    <div class="card"><div style="color:#94A3B8; font-size:0.75rem;">CLUSTER LATENCY</div><div class="val">12.4ms</div></div>
-    <div class="card"><div style="color:#94A3B8; font-size:0.75rem;">SWARM NODES</div><div class="val">6 / 6 ONLINE</div></div>
-    <div class="card"><div style="color:#94A3B8; font-size:0.75rem;">EGRESS AUDIT</div><div class="val">0 BYTES OUT</div></div>
-  </div>
-</body>
-</html>`,
-      portfolio: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <style>
-    body { background: #050508; color: #00F0FF; font-family: monospace; margin: 0; padding: 2rem; }
-    h1 { font-size: 2.2rem; text-shadow: 2px 2px #D946EF; }
-    .card { background: rgba(8, 12, 24, 0.9); border: 1px solid #00F0FF; border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem; }
-  </style>
-</head>
-<body>
-  <h1>ARCHON // SECURITY RESEARCHER</h1>
-  <p style="color:#94A3B8;">Autonomous penetration testing, zero-knowledge proofs, and local AI agent swarms.</p>
-  <div class="card">
-    <h3 style="color:#D946EF;">[PROJECT: HEXSTRIKE ARSENAL]</h3>
-    <p>Automated CVE auditor, exploit payload generator, and air-gapped terminal.</p>
-  </div>
-</body>
-</html>`
-    };
+    let previewPages = {};
+    let previewPage = "home";
+    let currentCatalogPreset = "";
+    let currentCategory = "";
+    let currentTheme = "gold";
+    let currentStack = "html";
 
-    let currentPreset = 'saas';
+    function choosePreset(item) {
+      currentCatalogPreset = item.id;
+      document.getElementById("presetChosen").textContent = item.title + " · " + (item.family || "preset") + " · " + item.categoryLabel;
+      document.getElementById("siteNameInput").value = item.title;
+    }
 
-    function selectPreset(type) {
-      currentPreset = type;
-      document.querySelectorAll('#presetChips .chip').forEach(c => c.classList.remove('active'));
-      event.target.classList.add('active');
+    async function searchPresets(applyFirst) {
+      const query = document.getElementById("presetSearch").value || "";
+      const box = document.getElementById("presetResults");
+      const response = await fetch("/api/presets?limit=200&q=" + encodeURIComponent(query) + "&category=" + encodeURIComponent(currentCategory));
+      const data = await response.json();
+      const count = document.getElementById("presetCount");
+      const listed = (data.templates || []).length;
+      if (count) count.textContent = listed + " listed · " + data.matched + " match · " + data.count + " presets";
+      const locked = Boolean(applyFirst && (query || currentCategory) && (data.templates || [])[0]);
+      if (locked) choosePreset(data.templates[0]);
+      box.replaceChildren();
+      (data.templates || []).forEach((item) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip" + (item.id === currentCatalogPreset ? " active" : "");
+        chip.textContent = item.family ? item.title + " · " + item.family : item.title;
+        chip.addEventListener("click", () => {
+          choosePreset(item);
+          searchPresets();
+          generatePreview();
+        });
+        box.append(chip);
+      });
+      if (locked) generatePreview();
+    }
+
+    function setStack(stack, chip) {
+      currentStack = stack;
+      document.querySelectorAll("#stackChips .chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
       generatePreview();
+    }
+
+    function showPreview(which) {
+      previewPage = previewPages[which] ? which : "home";
+      const frame = document.getElementById("previewFrame");
+      if (frame) frame.srcdoc = previewPages[previewPage] || "";
+      document.querySelectorAll("#pageChips .device-btn").forEach((node) => {
+        node.classList.toggle("active", node.getAttribute("data-page") === previewPage);
+      });
     }
 
     function setViewport(width, btn) {
@@ -424,23 +460,81 @@
       btn.classList.add('active');
     }
 
-    function setTheme(theme, btn) {
-      document.querySelectorAll('.chips .chip').forEach(b => {
-        if (b.innerText.toLowerCase().includes(theme)) {
-          b.classList.add('active');
-        }
+    function paintPalette(colors) {
+      const row = document.getElementById("paletteLock");
+      if (!row) return;
+      row.replaceChildren();
+      [["Background", colors.bg], ["Accent", colors.accent], ["Text", colors.text]].forEach((pair) => {
+        if (!pair[1]) return;
+        const chip = document.createElement("span");
+        const dot = document.createElement("i");
+        dot.style.background = pair[1];
+        chip.append(dot, document.createTextNode(pair[0] + " " + pair[1]));
+        row.append(chip);
       });
     }
 
-    function generatePreview() {
-      const frame = document.getElementById('previewFrame');
-      const doc = frame.contentWindow.document;
-      doc.open();
-      doc.write(presets[currentPreset] || presets.saas);
-      doc.close();
+    async function generatePreview() {
+      const frame = document.getElementById("previewFrame");
+      const score = document.getElementById("auditScore");
+      const name = document.getElementById("siteNameInput").value || "Sovereign Site";
+      try {
+        const response = await fetch("/api/compile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            template: "saas-dashboard",
+            preset: currentCatalogPreset,
+            stack: currentStack,
+            theme: currentTheme,
+            name: name,
+            description: document.getElementById("promptInput").value || ""
+          })
+        });
+        if (!response.ok) throw new Error("compile failed");
+        const data = await response.json();
+        if (!data.html) throw new Error(data.error || "empty preview");
+        previewPages = data.pages || { home: data.html };
+        showPreview(previewPage);
+        paintPalette(data.colors || {});
+        const family = data.family ? " · " + data.family : "";
+        const label = data.name ? " · " + data.name : "";
+        const preset = data.preset ? data.preset + " · " : "";
+        if (score) score.textContent = data.audit.score + "/100 · " + preset + data.stack + family + label;
+        return;
+      } catch (err) {
+        frame.srcdoc = "<!DOCTYPE html><html lang=\"en\"><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1016;color:#f4f1e8;font-family:system-ui,sans-serif\"><p>The preview could not be compiled. Check the studio server and try again.</p></body></html>";
+        if (score) score.textContent = "PREVIEW FAILED";
+      }
     }
 
-    window.onload = generatePreview;
+    window.onload = async () => {
+      const search = document.getElementById("presetSearch");
+      let searchTimer = 0;
+      if (search) {
+        search.addEventListener("input", () => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => searchPresets(true), 180);
+        });
+      }
+      document.querySelectorAll("#pageChips .device-btn").forEach((button) => {
+        button.addEventListener("click", () => showPreview(button.getAttribute("data-page") || "home"));
+      });
+      document.querySelectorAll("#familyChips .chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          currentCategory = chip.getAttribute("data-category") || "";
+          document.querySelectorAll("#familyChips .chip").forEach((node) => node.classList.remove("active"));
+          chip.classList.add("active");
+          searchPresets(true);
+        });
+      });
+      const seed = await fetch("/api/presets?limit=1&q=hampton");
+      const seeded = await seed.json();
+      const first = (seeded.templates || [])[0];
+      if (first) choosePreset(first);
+      await searchPresets(false);
+      generatePreview();
+    };
   </script>
   <footer class="zoth-brand-footer"><div class="zoth-foot-name">Zoth Studio</div><div>NullAI Tech &middot; Sovereign Local-First AI &middot; <a href="https://github.com/1nc0gn30" target="_blank" rel="noopener">GitHub</a></div></footer>
 </body>

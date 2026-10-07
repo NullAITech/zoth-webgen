@@ -43,10 +43,10 @@ TEMPLATES = {
     <button class="btn">Deploy Local Bundle</button>
   </div>
   <div class="grid">
-    <div class="card"><h3>Cluster Latency</h3><p>12.4ms</p></div>
-    <div class="card"><h3>Security Invariant</h3><p>Air-Gapped</p></div>
-    <div class="card"><h3>Swarm Nodes</h3><p>6/6 Active</p></div>
-    <div class="card"><h3>External Egress</h3><p>0 Bytes</p></div>
+    <div class="card"><h3>The pages</h3><p>Six</p></div>
+    <div class="card"><h3>The form</h3><p>Stored</p></div>
+    <div class="card"><h3>The inbox</h3><p>Admin</p></div>
+    <div class="card"><h3>Telemetry</h3><p>None</p></div>
   </div>
 </body>
 </html>"""
@@ -179,10 +179,9 @@ TEMPLATES = {
   <div class="container">
     <div class="sol-badge">⚡ SOLANA MAINNET • NON-CUSTODIAL</div>
     <h1 style="color:#FFF; margin:0 0 0.5rem;">ARCHON GENESIS PASS</h1>
-    <p style="color:#94A3B8; font-size:0.9rem;">Verified Contract: 7xK...9Qm • Price: 1.5 SOL</p>
-    <div class="bar"><div class="fill"></div></div>
-    <p style="color:#D4AF37; font-weight:800;">780 / 1,000 Minted</p>
-    <button class="btn">Connect Phantom Wallet</button>
+    <p style="color:#94A3B8; font-size:0.9rem;">This page does not publish a token price or a minted count.</p>
+    <p style="color:#D4AF37; font-weight:800;">Do not send a seed phrase.</p>
+    <button class="btn">Ask a question</button>
   </div>
 </body>
 </html>"""
@@ -208,15 +207,15 @@ TEMPLATES = {
 <body>
   <div class="nav">
     <h1 style="margin:0; font-size:1.75rem; color:#D4AF37;">SYNAPSE // NEURO-FOUNDRY</h1>
-    <span style="font-family:monospace; color:#00F0FF;">BIO-RESONANCE: 99.4%</span>
+    <span style="font-family:monospace; color:#00F0FF;">NO CARD ON THIS FORM</span>
   </div>
   <div class="grid">
     <div class="card">
       <span class="badge">STDP WEIGHTED</span>
       <h3 style="color:#FFF; margin-top:0;">Neural Shunt Pod v2</h3>
       <p style="color:#94A3B8; font-size:0.9rem;">Direct synaptic latency acceleration via local biomorphic kernel.</p>
-      <div style="font-size:1.4rem; color:#D4AF37; font-weight:800; font-family:monospace;">$249.00</div>
-      <button class="btn">Add to Synaptic Bag</button>
+      <p style="font-size:1.1rem; color:#D4AF37; font-weight:800;">Price in the reply</p>
+      <button class="btn">Request a quote</button>
     </div>
   </div>
 </body>
@@ -225,11 +224,20 @@ TEMPLATES = {
 }
 
 def generate_site(template_key: str, output_path: str):
-    tpl = TEMPLATES.get(template_key, TEMPLATES["saas-dashboard"])
-    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(tpl["html"])
-    print(f"✔ Generated sovereign site [{template_key}] -> {output_path}")
+    import tempfile
+    from foundry import SiteSpec, compile_project
+
+    title = TEMPLATES.get(template_key, TEMPLATES["saas-dashboard"])["title"]
+    with tempfile.TemporaryDirectory() as tmp:
+        compile_project(
+            SiteSpec(template=template_key, stack="html", name=title, site_url="https://example.com"),
+            tmp,
+        )
+        html = (Path(tmp) / "public" / "index.html").read_text(encoding="utf-8")
+    dest = Path(output_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(html, encoding="utf-8")
+    print(f"✔ Generated site [{template_key}] -> {output_path}")
 
 def generate_master_artifacts(template_key: str, framework: str = "react-tailwind", theme: str = "gold", output_dir: str = "./dist/artifacts"):
     tpl = TEMPLATES.get(template_key, TEMPLATES["saas-dashboard"])
@@ -337,14 +345,42 @@ wait $PID
     }
 
 if __name__ == "__main__":
+    from foundry import STACKS, SiteSpec, audit_project, compile_project
+
     parser = argparse.ArgumentParser(description="Zoth WebGen Autonomous Compiler")
     parser.add_argument("--template", choices=list(TEMPLATES.keys()), default="saas-dashboard", help="Starter template preset")
-    parser.add_argument("--framework", default="react-tailwind", help="Target framework")
+    parser.add_argument("--framework", default="react-tailwind", help="Target framework for master artifacts")
     parser.add_argument("--theme", default="gold", help="Visual token theme")
-    parser.add_argument("--out", default="./dist/index.html", help="Output file path")
+    parser.add_argument("--preset", default="", help="Studio catalog preset id. Required for a catalog site; locked before files are written.")
+    parser.add_argument("--stack", choices=list(STACKS), default=None, help="Compile a full project for this stack")
+    parser.add_argument("--name", default="Sovereign Site", help="Publisher name used in titles and schema")
+    parser.add_argument("--site-url", default="https://example.com", help="Canonical https origin")
+    parser.add_argument("--google-verify", default="", help="Google Search Console HTML-tag token")
+    parser.add_argument("--bing-verify", default="", help="Bing Webmaster msvalidate.01 token")
+    parser.add_argument("--out", default="./dist/index.html", help="Output HTML path when --stack is omitted")
+    parser.add_argument("--project", default="./dist/site", help="Project directory used with --stack")
     parser.add_argument("--artifacts-dir", default=None, help="Generate master artifacts directory")
     args = parser.parse_args()
 
-    generate_site(args.template, args.out)
+    if args.stack:
+        spec = SiteSpec.from_mapping({
+            "template": args.template,
+            "preset": args.preset,
+            "stack": args.stack,
+            "theme": args.theme,
+            "name": args.name,
+            "site_url": args.site_url,
+            "google_site_verification": args.google_verify,
+            "bing_site_verification": args.bing_verify,
+        })
+        compiled = compile_project(spec, args.project)
+        report = audit_project(args.project)
+        print(json.dumps({"compiled": compiled, "audit": {"score": report["score"], "healthy": report["healthy"]}}, indent=2))
+        if not report["healthy"]:
+            failed = [item["name"] for item in report["checks"] if not item["ok"]]
+            print("Audit failed: " + ", ".join(failed), file=sys.stderr)
+            sys.exit(1)
+    else:
+        generate_site(args.template, args.out)
     if args.artifacts_dir:
         generate_master_artifacts(args.template, args.framework, args.theme, args.artifacts_dir)

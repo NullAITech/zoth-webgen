@@ -1,6 +1,6 @@
 {
   "name": "zoth-webgen",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "description": "Autonomous sovereign website generator and live preview workstation by NullAI Tech.",
   "main": "electron/main.cjs",
   "bin": {
