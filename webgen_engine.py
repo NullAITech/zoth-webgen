@@ -360,7 +360,54 @@ if __name__ == "__main__":
     parser.add_argument("--out", default="./dist/index.html", help="Output HTML path when --stack is omitted")
     parser.add_argument("--project", default="./dist/site", help="Project directory used with --stack")
     parser.add_argument("--artifacts-dir", default=None, help="Generate master artifacts directory")
+    parser.add_argument("--one-shot", "--idea", dest="one_shot", default="", help="One-shot website/app idea description to synthesize from templates")
+    parser.add_argument("--mode", choices=["foundry", "remix"], default="foundry", help="Generation mode: 'foundry' (multi-page stack) or 'remix' (100-websites production app template remixer)")
+    parser.add_argument("--prod-template", default="", help="Production template ID from ~/NullAITech when using --mode remix")
+    parser.add_argument("--shader", choices=["braille", "dither", "ascii", "constellation"], default="braille", help="@teknium Uncommon Web interactive canvas shader")
+    parser.add_argument("--headline", default="", help="Custom hero headline override")
+    parser.add_argument("--cta", default="", help="Custom primary CTA button label")
+    parser.add_argument("--image", default="", help="Custom hero logo/image URL")
+    parser.add_argument("--accent", default="", help="Custom hex accent color (e.g. #D4AF37)")
+    parser.add_argument("--deploy", action="store_true", help="Deploy directly to Netlify and return live HTTPS URL")
+    parser.add_argument("--list-prod-templates", action="store_true", help="List all 58+ production app templates available for remixing")
     args = parser.parse_args()
+
+    if args.list_prod_templates:
+        from foundry.oneshot import list_production_templates
+        print(json.dumps(list_production_templates(), indent=2))
+        sys.exit(0)
+
+    if args.one_shot or args.mode == "remix" or args.deploy:
+        from foundry.oneshot import synthesize_oneshot
+        res = synthesize_oneshot({
+            "idea": args.one_shot,
+            "mode": args.mode,
+            "production_template": args.prod_template,
+            "preset": args.preset,
+            "template": args.template,
+            "stack": args.stack or "html",
+            "theme": args.theme,
+            "name": args.name if args.name != "Sovereign Site" else "",
+            "site_url": args.site_url,
+            "shader": args.shader,
+            "custom_headline": args.headline,
+            "custom_cta": args.cta,
+            "custom_image": args.image,
+            "accent_color": args.accent,
+            "output_dir": args.project if args.project != "./dist/site" else "",
+            "deploy": args.deploy,
+        })
+        summary = {
+            "mode": res.get("mode"),
+            "name": res.get("name"),
+            "output_dir": res.get("output_dir"),
+            "publish_dir": res.get("publish_dir"),
+            "production_template": res.get("production_template") or res.get("preset") or res.get("template"),
+            "audit": res.get("audit"),
+            "deployment": res.get("deployment"),
+        }
+        print(json.dumps(summary, indent=2))
+        sys.exit(0)
 
     if args.stack:
         spec = SiteSpec.from_mapping({

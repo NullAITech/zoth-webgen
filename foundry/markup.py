@@ -820,24 +820,76 @@ if (!canvas) {
   /* Decorative slot is optional. */
 } else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   canvas.dataset.webgpu = "reduced-motion";
-} else if (!("gpu" in navigator)) {
-  canvas.dataset.webgpu = "unavailable";
 } else {
-  paint(canvas).catch(() => {
-    canvas.dataset.webgpu = "failed";
-  });
+  if ("gpu" in navigator) {
+    paint(canvas).catch(() => {
+      canvas.dataset.webgpu = "fallback-2d";
+      paintUncommon2D(canvas);
+    });
+  } else {
+    canvas.dataset.webgpu = "fallback-2d";
+    paintUncommon2D(canvas);
+  }
+}
+
+function paintUncommon2D(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const styles = getComputedStyle(document.documentElement);
+  const accent = (styles.getPropertyValue("--accent") || "#D4AF37").trim();
+  const glyphs = " ⠁⠃⠇⠏⠟⠿⣿";
+  let t = 0;
+  let mx = 0.5;
+  let my = 0.5;
+  window.addEventListener("mousemove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      mx = (e.clientX - r.left) / r.width;
+      my = (e.clientY - r.top) / r.height;
+    }
+  }, { passive: true });
+  function step() {
+    t += 0.028;
+    const w = canvas.width || 960;
+    const h = canvas.height || 440;
+    ctx.clearRect(0, 0, w, h);
+    const cols = 42;
+    const rows = 18;
+    const cw = w / cols;
+    const ch = h / rows;
+    ctx.font = "600 " + Math.max(11, Math.floor(ch * 0.78)) + "px ui-monospace, monospace";
+    ctx.fillStyle = accent;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const nx = c / cols - mx;
+        const ny = r / rows - my;
+        const dist = Math.hypot(nx, ny);
+        const v = Math.max(0, Math.min(0.99, 0.5 + 0.45 * Math.cos(dist * 13 - t * 2.4 + c * 0.18)));
+        const idx = Math.floor(v * glyphs.length);
+        if (idx > 0) {
+          ctx.globalAlpha = 0.14 + v * 0.65;
+          ctx.fillText(glyphs[idx], c * cw + cw * 0.25, r * ch + ch * 0.7);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 
 async function paint(canvas) {
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) {
     canvas.dataset.webgpu = "unavailable";
+    paintUncommon2D(canvas);
     return;
   }
   const device = await adapter.requestDevice();
   const context = canvas.getContext("webgpu");
   if (!context) {
     canvas.dataset.webgpu = "unavailable";
+    paintUncommon2D(canvas);
     return;
   }
   const format = navigator.gpu.getPreferredCanvasFormat();

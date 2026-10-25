@@ -313,7 +313,62 @@
   <main class="main-grid">
     <!-- LEFT: Steps & Controls -->
     <div style="display:flex; flex-direction:column; gap:1.5rem;">
-      
+
+      <!-- STEP 0: ONE-SHOT IDEA -> TEMPLATE REMIX & NETLIFY DEPLOY -->
+      <div class="card" style="border-color:rgba(212,175,55,0.55); background:linear-gradient(165deg, rgba(212,175,55,0.09) 0%, rgba(16,18,26,0.98) 100%);">
+        <div class="step-title"><span class="section-num">⚡</span> One-Shot Idea → Live Netlify Deploy</div>
+        <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:0.75rem;">
+          Type any website or web app idea. WebGen matches &amp; remixes our battle-tested <b>100-Websites Season</b> &amp; <b>Sovereign Production Apps</b> with @teknium Uncommon Web shaders and deploys live to Netlify in one click.
+        </p>
+        <textarea id="oneshotIdea" rows="2" placeholder="e.g., AI JWT &amp; API Security Scanner for DevSecOps teams with live token decoder..." style="margin-bottom:0.75rem;"></textarea>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-bottom:0.75rem;">
+          <div>
+            <label style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono); display:block; margin-bottom:0.25rem;">ENGINE MODE</label>
+            <select id="oneshotMode" style="width:100%; background:#090B12; border:1px solid var(--border); border-radius:0.6rem; color:var(--text); padding:0.55rem; font-size:0.82rem;">
+              <option value="remix">🔥 100-Websites App Remixer (Full Interactive Tool)</option>
+              <option value="foundry">🏛️ Foundry 6-Page Stack (HTML/Astro/React)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono); display:block; margin-bottom:0.25rem;">@TEKNIUM UNCOMMON SHADER</label>
+            <select id="oneshotShader" style="width:100%; background:#090B12; border:1px solid var(--border); border-radius:0.6rem; color:var(--text); padding:0.55rem; font-size:0.82rem;">
+              <option value="braille">⠁⠃⠇⠏ Braille Wave Matrix</option>
+              <option value="dither">░▒▓█ Ordered Bayer Dither</option>
+              <option value="ascii">.,:;+* ASCII Harmonic Field</option>
+              <option value="constellation">✦ Alchemical Constellation</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:0.75rem;">
+          <label style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono); display:block; margin-bottom:0.25rem;">PRODUCTION APP TEMPLATE (AUTO-MATCHED OR PICK ONE)</label>
+          <select id="prodTemplateSelect" style="width:100%; background:#090B12; border:1px solid var(--border); border-radius:0.6rem; color:var(--text); padding:0.55rem; font-size:0.82rem;">
+            <option value="">✨ Auto-Match Best Template from Idea</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-bottom:0.5rem;">
+          <input type="text" id="customHeadlineInput" placeholder="Custom Hero Headline (optional)" style="margin-bottom:0.5rem; padding:0.6rem 0.75rem; font-size:0.82rem;">
+          <input type="text" id="customCtaInput" placeholder="CTA Text (e.g. Launch Tool)" style="margin-bottom:0.5rem; padding:0.6rem 0.75rem; font-size:0.82rem;">
+        </div>
+        <div style="display:grid; grid-template-columns:2fr 1fr; gap:0.6rem; margin-bottom:0.85rem;">
+          <input type="text" id="customImageInput" placeholder="Logo / Hero Image URL (optional)" style="margin-bottom:0; padding:0.6rem 0.75rem; font-size:0.82rem;">
+          <input type="text" id="customAccentInput" placeholder="Accent #D4AF37" value="#D4AF37" style="margin-bottom:0; padding:0.6rem 0.75rem; font-size:0.82rem; font-family:var(--font-mono);">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+          <button type="button" class="btn-gold" onclick="runOneShot(false)" style="padding:0.75rem 1rem; font-size:0.85rem;">
+            ⚡ One-Shot Synthesize
+          </button>
+          <button type="button" class="btn-gold" onclick="runOneShot(true)" style="padding:0.75rem 1rem; font-size:0.85rem; background:linear-gradient(135deg, #38BDF8 0%, #0284C7 100%); color:#041019; box-shadow:0 4px 18px rgba(56,189,248,0.3);">
+            🚀 Deploy Live to Netlify
+          </button>
+        </div>
+
+        <div id="oneshotStatusBox" style="display:none; margin-top:0.85rem; padding:0.8rem; border-radius:0.75rem; background:#060810; border:1px solid rgba(56,189,248,0.4); font-family:var(--font-mono); font-size:0.76rem; line-height:1.5; color:#E2E8F0; word-break:break-all;"></div>
+      </div>
+
       <!-- STEP 1: Ideation & Prompt -->
       <div class="card">
         <div class="step-title"><span class="section-num">1</span> What should it be?</div>
@@ -405,6 +460,93 @@
     let currentCategory = "";
     let currentTheme = "gold";
     let currentStack = "html";
+    let lastOutputDir = "";
+
+    async function loadProductionTemplates() {
+      try {
+        const res = await fetch("/api/production-templates");
+        if (!res.ok) return;
+        const data = await res.json();
+        const sel = document.getElementById("prodTemplateSelect");
+        if (!sel) return;
+        (data.templates || []).forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = `${t.title} · [${t.category}]`;
+          sel.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+
+    async function runOneShot(deployNow) {
+      const statusBox = document.getElementById("oneshotStatusBox");
+      const frame = document.getElementById("previewFrame");
+      const score = document.getElementById("auditScore");
+      const idea = (document.getElementById("oneshotIdea")?.value || document.getElementById("promptInput")?.value || "").trim();
+      const name = (document.getElementById("siteNameInput")?.value || "").trim();
+      const mode = document.getElementById("oneshotMode")?.value || "remix";
+      const shader = document.getElementById("oneshotShader")?.value || "braille";
+      const prodTpl = document.getElementById("prodTemplateSelect")?.value || "";
+      const customHeadline = (document.getElementById("customHeadlineInput")?.value || "").trim();
+      const customCta = (document.getElementById("customCtaInput")?.value || "").trim();
+      const customImage = (document.getElementById("customImageInput")?.value || "").trim();
+      const accentColor = (document.getElementById("customAccentInput")?.value || "").trim();
+
+      if (statusBox) {
+        statusBox.style.display = "block";
+        statusBox.innerHTML = deployNow
+          ? "⏳ Synthesizing website &amp; deploying live to Netlify Edge CDN..."
+          : "⏳ Synthesizing website from templates &amp; Uncommon Web shaders...";
+      }
+
+      try {
+        const response = await fetch("/api/oneshot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            idea: idea || "Sovereign AI Developer Studio & Interactive Web Application",
+            name: name,
+            mode: mode,
+            shader: shader,
+            production_template: prodTpl,
+            preset: currentCatalogPreset,
+            stack: currentStack,
+            theme: currentTheme,
+            custom_headline: customHeadline,
+            custom_cta: customCta,
+            custom_image: customImage,
+            accent_color: accentColor,
+            deploy: Boolean(deployNow),
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok || data.error) {
+          throw new Error(data.error || "One-shot synthesis failed");
+        }
+        lastOutputDir = data.output_dir || "";
+        if (data.name && document.getElementById("siteNameInput")) {
+          document.getElementById("siteNameInput").value = data.name;
+        }
+        previewPages = data.pages || { home: data.html };
+        showPreview("home");
+        paintPalette(data.colors || {});
+        if (score && data.audit) {
+          score.textContent = `${data.audit.score}/100 · ${data.mode.toUpperCase()} · ${data.production_template || data.preset || data.stack} · ${data.name}`;
+        }
+        if (statusBox) {
+          let msg = `✅ <b>Synthesized:</b> ${data.name}<br/>📂 <b>Saved to:</b> <code>${data.output_dir}</code>`;
+          if (data.deployment && data.deployment.url) {
+            msg += `<br/>🌐 <b>LIVE ON NETLIFY:</b> <a href="${data.deployment.url}" target="_blank" rel="noopener" style="color:#38BDF8;font-weight:800;text-decoration:underline;">${data.deployment.url}</a>`;
+            msg += `<br/>🛠️ <a href="${data.deployment.admin_url}" target="_blank" rel="noopener" style="color:#D4AF37;">Open Netlify Admin</a>`;
+          }
+          statusBox.innerHTML = msg;
+        }
+      } catch (err) {
+        if (statusBox) {
+          statusBox.innerHTML = `❌ <b>Error:</b> ${err.message}`;
+        }
+      }
+    }
 
     function choosePreset(item) {
       currentCatalogPreset = item.id;
@@ -532,6 +674,7 @@
       const seeded = await seed.json();
       const first = (seeded.templates || [])[0];
       if (first) choosePreset(first);
+      await loadProductionTemplates();
       await searchPresets(false);
       generatePreview();
     };

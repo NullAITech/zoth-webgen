@@ -77,19 +77,41 @@ class WebGenHandler(SimpleHTTPRequestHandler):
             summary = {k: {"title": v["title"], "category": v.get("category", "SOVEREIGN"), "description": v["description"]} for k, v in TEMPLATES.items()}
             self.wfile.write(json.dumps(summary).encode('utf-8'))
             return
+        elif self.path == '/api/production-templates':
+            from foundry.oneshot import list_production_templates, UNCOMMON_SHADERS
+            self._json({
+                "count": len(list_production_templates()),
+                "shaders": list(UNCOMMON_SHADERS),
+                "templates": list_production_templates(),
+            })
+            return
         return super().do_GET()
 
     def do_POST(self):
-        if self.path != '/api/compile':
+        if self.path not in ('/api/compile', '/api/oneshot', '/api/deploy'):
             self.send_error(404)
             return
         length = int(self.headers.get('Content-Length') or 0)
-        if length > 65536:
+        if length > 262144:
             self.send_error(413)
             return
         raw = self.rfile.read(length) if length else b'{}'
         try:
             payload = json.loads(raw.decode('utf-8'))
+            if self.path == '/api/oneshot':
+                from foundry.oneshot import synthesize_oneshot
+                self._json(synthesize_oneshot(payload))
+                return
+            if self.path == '/api/deploy':
+                from foundry.oneshot import deploy_to_netlify, synthesize_oneshot
+                out_dir = str(payload.get("output_dir") or "").strip()
+                if out_dir and Path(out_dir).is_dir():
+                    dep = deploy_to_netlify(out_dir, site_name=str(payload.get("site_name") or payload.get("name") or ""))
+                    self._json({"ok": True, "deployment": dep, "output_dir": out_dir})
+                else:
+                    payload["deploy"] = True
+                    self._json(synthesize_oneshot(payload))
+                return
             from foundry import SiteSpec, audit_project, compile_project
             import tempfile
             spec = SiteSpec.from_mapping(payload)
@@ -135,9 +157,35 @@ class WebGenHandler(SimpleHTTPRequestHandler):
         # Quiet logging
         pass
 
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
 def run_server(host: str = "127.0.0.1", port: int = 8092) -> None:
-    server = ThreadingHTTPServer((host, port), WebGenHandler)
-    print(f"⚡ Zoth WebGen Server listening on http://{host}:{port}")
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"http://{host}:{port}/api/health", timeout=1.5) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+            if info.get("service") == "zoth-webgen":
+                print(f"⚡ Zoth WebGen Server is already active on http://{host}:{port}")
+                return
+    except Exception:
+        pass
+
+    actual_port = port
+    server = None
+    for candidate in [port, 8788, 8789, 8791]:
+        try:
+            server = ReusableThreadingHTTPServer((host, candidate), WebGenHandler)
+            actual_port = candidate
+            break
+        except OSError:
+            continue
+    if server is None:
+        server = ReusableThreadingHTTPServer((host, 0), WebGenHandler)
+        actual_port = server.server_port
+
+    print(f"⚡ Zoth WebGen Server listening on http://{host}:{actual_port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

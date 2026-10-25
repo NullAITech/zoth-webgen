@@ -116,6 +116,29 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "webgen_oneshot_deploy",
+        "description": "One-shot synthesize a website or remix a 100-Websites production app template from an idea, apply @teknium Uncommon Web shaders, and optionally deploy live to Netlify.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "idea": {"type": "string", "description": "Plain-English website or web app idea"},
+                "name": {"type": "string", "description": "Brand or app name"},
+                "mode": {"type": "string", "enum": ["foundry", "remix"]},
+                "production_template": {"type": "string", "description": "Optional template ID from ~/NullAITech"},
+                "preset": {"type": "string", "description": "Optional preset ID from 182 catalog templates"},
+                "shader": {"type": "string", "enum": ["braille", "dither", "ascii", "constellation"]},
+                "custom_headline": {"type": "string"},
+                "custom_cta": {"type": "string"},
+                "custom_image": {"type": "string"},
+                "accent_color": {"type": "string"},
+                "output_dir": {"type": "string"},
+                "deploy": {"type": "boolean", "description": "Set true to deploy directly to Netlify"},
+            },
+            "required": ["idea"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 def handle_request(req: dict) -> dict:
@@ -265,6 +288,31 @@ def handle_request(req: dict) -> dict:
                     "jsonrpc": "2.0",
                     "id": msg_id,
                     "result": {"content": [{"type": "text", "text": json.dumps(report)}]},
+                }
+            except Exception as e:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "isError": True,
+                    "error": {"code": -32603, "message": str(e)},
+                }
+
+        if name == "webgen_oneshot_deploy":
+            try:
+                from foundry.oneshot import synthesize_oneshot
+                res = synthesize_oneshot(args)
+                summary = {
+                    "mode": res.get("mode"),
+                    "name": res.get("name"),
+                    "output_dir": res.get("output_dir"),
+                    "publish_dir": res.get("publish_dir"),
+                    "audit": res.get("audit"),
+                    "deployment": res.get("deployment"),
+                }
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {"content": [{"type": "text", "text": json.dumps(summary, indent=2)}]},
                 }
             except Exception as e:
                 return {
