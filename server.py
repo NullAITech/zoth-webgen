@@ -35,8 +35,15 @@ class WebGenHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT_DIR), **kwargs)
 
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        self.end_headers()
+
     def do_GET(self):
-        if self.path in ('/api/health', '/health'):
+        if self.path in ('/api/health', '/health', '/api/status', '/status'):
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
@@ -84,6 +91,31 @@ class WebGenHandler(SimpleHTTPRequestHandler):
                 "shaders": list(UNCOMMON_SHADERS),
                 "templates": list_production_templates(),
             })
+            return
+        elif self.path.startswith('/api/download-zip'):
+            import io, zipfile
+            from urllib.parse import parse_qs, urlparse
+            query = parse_qs(urlparse(self.path).query)
+            dir_param = (query.get("dir") or [""])[0].strip()
+            target_dir = Path(dir_param).resolve() if dir_param else None
+            allowed_root = Path("/home/zoth/NullAITech/generated-sites").resolve()
+            if not target_dir or not target_dir.is_dir() or not str(target_dir).startswith(str(allowed_root)):
+                self._json({"error": "Valid generated project directory required"}, status=400)
+                return
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+                for fp in sorted(target_dir.rglob("*")):
+                    if fp.is_file():
+                        zf.write(fp, str(fp.relative_to(target_dir)))
+            zip_bytes = buf.getvalue()
+            slug_name = target_dir.name or "webgen-bundle"
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Disposition', f'attachment; filename="{slug_name}.zip"')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Content-Length', str(len(zip_bytes)))
+            self.end_headers()
+            self.wfile.write(zip_bytes)
             return
         return super().do_GET()
 

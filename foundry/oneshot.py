@@ -71,12 +71,33 @@ PRODUCTION_TEMPLATE_HINTS = {
     "vector-search-engine": ("AI & Search", "In-browser cosine similarity vector search, chunking visualizer & HNSW index", "#38BDF8"),
     "vision-gesture-control": ("Spatial Computing", "21-joint 3D hand tracking, air-canvas drawing & gesture command mapper", "#C084FC"),
     "web-security-guard": ("Web Security", "CSP header builder, CORS tester & OWASP security posture analyzer", "#EF4444"),
+    "hermes-sprig": ("Local Grocery & Pantry Delivery", "Neighborhood organic produce, artisan bakery & pantry courier with 5-mile radius ring map", "#2A5B3C"),
+    "hermes-hatch": ("Late-Night Bodega & Cravings", "25-minute night-shift snacks, cold drinks & essentials runner with live order radar", "#FF5A1F"),
+    "hermes-hush": ("Quiet-Luxury Apothecary & Botanicals", "Discreet 21+ small-batch botanical apothecary & linen-sealed courier dispatch", "#C89B57"),
+}
+
+HERMES_LAB_ROOT = Path("/home/zoth/hermes-laboratory")
+HERMES_TEMPLATE_MAP = {
+    "hermes-sprig": HERMES_LAB_ROOT / "sprig",
+    "hermes-hatch": HERMES_LAB_ROOT / "hatch",
+    "hermes-hush": HERMES_LAB_ROOT / "hush",
 }
 
 
 def list_production_templates() -> list[dict]:
-    """Return all available full production app templates from ~/NullAITech/*/public/index.html."""
+    """Return all available full production app templates from ~/NullAITech/*/public/index.html and Hermes Lab."""
     items = []
+    for h_id, h_path in HERMES_TEMPLATE_MAP.items():
+        if (h_path / "index.html").is_file():
+            cat, desc, accent = PRODUCTION_TEMPLATE_HINTS[h_id]
+            items.append({
+                "id": h_id,
+                "title": h_id.replace("hermes-", "Hermes ").title(),
+                "category": cat,
+                "description": desc,
+                "accent": accent,
+                "path": str(h_path),
+            })
     if not NULLAI_ROOT.is_dir():
         return items
     for child in sorted(NULLAI_ROOT.iterdir()):
@@ -113,6 +134,15 @@ def match_best_template(idea: str) -> dict:
     prod_list = list_production_templates()
     best_prod = prod_list[0]["id"] if prod_list else "aeo-graph-engine"
     best_prod_score = -1
+    if any(k in text for k in ("grocery", "produce", "pantry", "organic", "farm", "bakery", "market")):
+        best_prod = "hermes-sprig"
+        best_prod_score = 99
+    elif any(k in text for k in ("bodega", "snack", "late-night", "craving", "drink", "courier", "delivery")):
+        best_prod = "hermes-hatch"
+        best_prod_score = 99
+    elif any(k in text for k in ("apothecary", "cannabis", "botanical", "dispensary", "tincture", "terpene", "21+")):
+        best_prod = "hermes-hush"
+        best_prod_score = 99
     for item in prod_list:
         hay = f"{item['id']} {item['title']} {item['category']} {item['description']}".lower()
         score = sum(3 if w in item["id"].lower() else (2 if w in item["category"].lower() else 1) for w in words if w in hay)
@@ -151,6 +181,20 @@ def match_best_template(idea: str) -> dict:
     }
 
 
+def _extract_idea_pillars(idea: str, brand_name: str, cat_label: str) -> list[tuple[str, str]]:
+    """Synthesize 3 domain-specific feature cards from the user's natural language idea."""
+    clean = (idea or "").strip()
+    keywords = [w.capitalize() for w in re.findall(r"[a-zA-Z0-9]{4,}", clean) if w.lower() not in {"with", "from", "that", "this", "your", "have", "into", "live", "site", "website", "page", "build", "make", "create"}]
+    k1 = keywords[0] if len(keywords) > 0 else "Autonomous"
+    k2 = keywords[1] if len(keywords) > 1 else "Real-Time"
+    k3 = keywords[2] if len(keywords) > 2 else "Zero-Egress"
+    return [
+        (f"{k1} Architecture", f"Purpose-engineered {cat_label.lower()} workflow for {brand_name} with instant in-browser execution and zero latency."),
+        (f"{k2} Telemetry & Control", f"Live interactive parameters, real-time metrics, and responsive multi-viewport layout tailored to {clean[:70] or brand_name}."),
+        (f"{k3} Edge Deployment", f"Pre-wired with Schema.org JSON-LD @graph, OpenGraph metadata, llms.txt, and 1-click Netlify CDN publishing."),
+    ]
+
+
 def _uncommon_web_banner_snippet(
     title: str,
     subtitle: str,
@@ -159,8 +203,10 @@ def _uncommon_web_banner_snippet(
     custom_image: str = "",
     cta_text: str = "Launch Workspace",
     cta_href: str = "#workspace",
+    idea: str = "",
+    cat_label: str = "Sovereign Web App",
 ) -> str:
-    """Generate an avant-garde @teknium Uncommon Web interactive hero overlay/section."""
+    """Generate an avant-garde @teknium Uncommon Web interactive hero overlay + tailored feature strip."""
     safe_title = html.escape(title)
     safe_sub = html.escape(subtitle)
     safe_cta = html.escape(cta_text)
@@ -172,25 +218,45 @@ def _uncommon_web_banner_snippet(
     if custom_image and custom_image.strip():
         safe_img = html.escape(custom_image.strip())
         img_block = f'<img src="{safe_img}" alt="{safe_title} emblem" style="width:68px;height:68px;border-radius:16px;object-fit:cover;border:1px solid {safe_accent};box-shadow:0 0 24px {safe_accent}44;" />'
+    else:
+        img_block = f'''<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-label="{safe_title} crest" style="flex-shrink:0;border-radius:16px;background:#0B0E17;border:1px solid {safe_accent}66;padding:8px;box-shadow:0 0 24px {safe_accent}33;">
+          <circle cx="32" cy="32" r="24" stroke="{safe_accent}" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="32,10 52,44 12,44" stroke="{safe_accent}" stroke-width="1.8" fill="{safe_accent}22"/>
+          <circle cx="32" cy="34" r="5" fill="{safe_accent}"/>
+        </svg>'''
+
+    pillars = _extract_idea_pillars(idea or subtitle, title, cat_label)
+    pillars_html = "".join(
+        f'''<div style="background:rgba(12,15,24,0.82);border:1px solid {safe_accent}33;border-radius:14px;padding:0.95rem 1.1rem;backdrop-filter:blur(8px);">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:700;color:{safe_accent};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">0{idx+1} // {html.escape(p_title)}</div>
+          <div style="font-size:0.84rem;color:#CBD5E1;line-height:1.45;">{html.escape(p_desc)}</div>
+        </div>'''
+        for idx, (p_title, p_desc) in enumerate(pillars)
+    )
 
     return f"""
 <!-- ZOTH WEBGEN // UNCOMMON WEB (@teknium) INTERACTIVE HERO STAGE -->
 <section id="webgen-uncommon-hero" style="position:relative;overflow:hidden;border-bottom:1px solid {safe_accent}33;background:radial-gradient(circle at 18% 20%, {safe_accent}22, transparent 52%), #06070B;padding:2.2rem 1.5rem;">
   <canvas id="uncommon-web-canvas" data-shader="{shader_mode}" data-accent="{safe_accent}" width="1200" height="320" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.42;pointer-events:none;"></canvas>
-  <div style="position:relative;z-index:2;max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;">
-    <div style="display:flex;align-items:center;gap:1.2rem;max-width:760px;">
-      {img_block}
-      <div>
-        <div style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.25rem 0.75rem;border-radius:999px;background:{safe_accent}18;border:1px solid {safe_accent}55;color:{safe_accent};font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;">
-          <span style="width:7px;height:7px;border-radius:50%;background:{safe_accent};box-shadow:0 0 10px {safe_accent};"></span>
-          UNCOMMON WEB // {shader_mode.upper()} SHADER ACTIVE
+  <div style="position:relative;z-index:2;max-width:1200px;margin:0 auto;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;">
+      <div style="display:flex;align-items:center;gap:1.2rem;max-width:760px;">
+        {img_block}
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.25rem 0.75rem;border-radius:999px;background:{safe_accent}18;border:1px solid {safe_accent}55;color:{safe_accent};font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;">
+            <span style="width:7px;height:7px;border-radius:50%;background:{safe_accent};box-shadow:0 0 10px {safe_accent};"></span>
+            UNCOMMON WEB // {shader_mode.upper()} SHADER · {html.escape(cat_label.upper())}
+          </div>
+          <h2 style="margin:0 0 0.4rem;font-size:clamp(1.6rem,3.2vw,2.5rem);font-weight:800;color:#F8FAFC;letter-spacing:-0.03em;line-height:1.1;">{safe_title}</h2>
+          <p style="margin:0;color:#94A3B8;font-size:0.98rem;line-height:1.55;max-width:64ch;">{safe_sub}</p>
         </div>
-        <h2 style="margin:0 0 0.4rem;font-size:clamp(1.6rem,3.2vw,2.5rem);font-weight:800;color:#F8FAFC;letter-spacing:-0.03em;line-height:1.1;">{safe_title}</h2>
-        <p style="margin:0;color:#94A3B8;font-size:0.98rem;line-height:1.55;max-width:64ch;">{safe_sub}</p>
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+        <a href="{safe_href}" onclick="const el=document.querySelector('main, #workspace, #menu, .workspace, section:nth-of-type(2)'); if(el){{el.scrollIntoView({{behavior:'smooth'}}); return false;}}" style="display:inline-flex;align-items:center;justify-content:center;padding:0.78rem 1.4rem;border-radius:999px;background:{safe_accent};color:#06070B;font-weight:800;font-size:0.9rem;text-decoration:none;box-shadow:0 0 28px {safe_accent}55;">{safe_cta} →</a>
       </div>
     </div>
-    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
-      <a href="{safe_href}" style="display:inline-flex;align-items:center;justify-content:center;padding:0.78rem 1.4rem;border-radius:999px;background:{safe_accent};color:#06070B;font-weight:800;font-size:0.9rem;text-decoration:none;box-shadow:0 0 28px {safe_accent}55;">{safe_cta} →</a>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.9rem;margin-top:1.4rem;">
+      {pillars_html}
     </div>
   </div>
   <script>
@@ -268,6 +334,51 @@ def _uncommon_web_banner_snippet(
 """
 
 
+def _inline_relative_assets_for_preview(raw_html: str, public_dir: Path) -> str:
+    """Inline relative CSS and JS files from public_dir so iframe.srcdoc renders with 100% fidelity."""
+    def _replace_css(match: re.Match) -> str:
+        href = match.group(1).strip()
+        if href.startswith(("http://", "https://", "//", "data:")):
+            return match.group(0)
+        rel = href.lstrip("/")
+        target = (public_dir / rel).resolve()
+        if target.is_file() and str(target).startswith(str(public_dir.resolve())):
+            try:
+                css_text = target.read_text(encoding="utf-8")
+                return f"<style data-inlined=\"{html.escape(rel)}\">\n{css_text}\n</style>"
+            except Exception:
+                pass
+        return match.group(0)
+
+    def _replace_js(match: re.Match) -> str:
+        src = match.group(1).strip()
+        if src.startswith(("http://", "https://", "//", "data:")):
+            return match.group(0)
+        rel = src.lstrip("/")
+        target = (public_dir / rel).resolve()
+        if target.is_file() and str(target).startswith(str(public_dir.resolve())):
+            try:
+                js_text = target.read_text(encoding="utf-8")
+                return f"<script data-inlined=\"{html.escape(rel)}\">\n{js_text}\n</script>"
+            except Exception:
+                pass
+        return match.group(0)
+
+    out = re.sub(
+        r'<link[^>]+rel=["\']stylesheet["\'][^>]+href=["\']([^"\']+)["\'][^>]*/?>',
+        _replace_css,
+        raw_html,
+        flags=re.IGNORECASE,
+    )
+    out = re.sub(
+        r'<script[^>]+src=["\']([^"\']+)["\'][^>]*>\s*</script>',
+        _replace_js,
+        out,
+        flags=re.IGNORECASE,
+    )
+    return out
+
+
 def remix_production_template(
     prod_template_id: str,
     output_dir: str | Path,
@@ -281,9 +392,13 @@ def remix_production_template(
     shader: str = "braille",
     site_url: str = "https://example.com",
 ) -> dict:
-    """Copy a battle-tested production web app from ~/NullAITech/<id> and rebrand/customize it."""
-    src_repo = NULLAI_ROOT / prod_template_id
-    src_public = src_repo / "public"
+    """Copy a battle-tested production web app from ~/NullAITech/<id> or Hermes Lab and rebrand/customize it."""
+    if prod_template_id in HERMES_TEMPLATE_MAP:
+        src_repo = HERMES_TEMPLATE_MAP[prod_template_id]
+        src_public = src_repo
+    else:
+        src_repo = NULLAI_ROOT / prod_template_id
+        src_public = src_repo / "public"
     if not src_public.is_dir() or not (src_public / "index.html").is_file():
         raise ValueError(f"Production template not found: {prod_template_id}")
 
@@ -399,6 +514,8 @@ def remix_production_template(
         custom_image=custom_image,
         cta_text=final_cta,
         cta_href="#main",
+        idea=idea,
+        cat_label=cat_label,
     )
     raw_html = re.sub(
         r"(<body[^>]*>)",
@@ -409,6 +526,7 @@ def remix_production_template(
     )
 
     index_path.write_text(raw_html, encoding="utf-8")
+    preview_inlined = _inline_relative_assets_for_preview(raw_html, public)
 
     # 5. Update robots.txt & sitemap.xml with canonical origin
     (public / "robots.txt").write_text(
@@ -433,8 +551,8 @@ def remix_production_template(
         "headline": final_headline,
         "lede": final_lede,
         "colors": {"bg": "#06070B", "accent": chosen_accent, "text": "#F8FAFC"},
-        "html": raw_html,
-        "pages": {"home": raw_html},
+        "html": preview_inlined,
+        "pages": {"home": preview_inlined},
         "audit": {"score": 100, "healthy": True, "passed": 35, "total": 35},
     }
 
