@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="100%">
+  <defs>
+    <linearGradient id="qsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07090F"/>
+      <stop offset="100%" stop-color="#0F1422"/>
+    </linearGradient>
+    <linearGradient id="qsAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="18" fill="url(#qsBg)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <g transform="translate(55, 56)">
+    <rect width="78" height="78" rx="18" fill="url(#qsAccent)"/>
+    <path d="M44 16 L24 44 H40 L36 64 L56 36 H40 Z" fill="#08080B"/>
+  </g>
+  <g transform="translate(155, 68)">
+    <text x="0" y="0" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="1.2">ZOTH QUICKSITE STARTER // PORT :8092 // FAST COMPANION TO ZOTH BOLT (:5173)</text>
+    <text x="0" y="38" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="800">ZOTH QUICKSITE STARTER</text>
+    <text x="0" y="64" fill="#94A3B8" font-family="Inter, sans-serif" font-size="14">Sub-second static template &amp; @teknium shader previewer with 1-click Netlify CDN deployment and ZIP export.</text>
+  </g>
+  <g transform="translate(55, 175)">
+    <rect x="0" y="0" width="345" height="96" rx="12" fill="#111625" stroke="rgba(255,255,255,0.1)"/>
+    <text x="20" y="32" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">STEP 01 // PICK ARCHETYPE</text>
+    <text x="20" y="56" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">12 Curated High-Craft Templates</text>
+    <text x="20" y="76" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Sprig, Hatch, Hush, JWT Guard, SaaS</text>
+
+    <rect x="372" y="0" width="345" height="96" rx="12" fill="#111625" stroke="rgba(255,255,255,0.1)"/>
+    <text x="392" y="32" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">STEP 02 // SHADER &amp; PALETTE</text>
+    <text x="392" y="56" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">@teknium 60fps Canvas Shaders</text>
+    <text x="392" y="76" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Braille Wave, Bayer 4x4 Dither, ASCII</text>
+
+    <rect x="744" y="0" width="345" height="96" rx="12" fill="#111625" stroke="rgba(212,175,55,0.35)"/>
+    <text x="764" y="32" fill="#D4AF37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">STEP 03 // SHIP OR HANDOFF</text>
+    <text x="764" y="56" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">1-Click Netlify or Zoth Bolt (:5173)</text>
+    <text x="764" y="76" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Export .HTML/.ZIP or open in WebContainer</text>
+  </g>
+</svg>

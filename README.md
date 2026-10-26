@@ -1,179 +1,60 @@
-# 🌐 Zoth WebGen Studio & Autonomous Site Foundry
+<div align="center">
+  <img src="assets/zoth-quicksite-hero.svg" alt="Zoth QuickSite Starter Hero Banner" width="100%" />
+</div>
 
-[![Version](https://img.shields.io/badge/version-3.0.0-00f0ff?style=for-the-badge&logo=target&logoColor=white)](https://github.com/NullAITech/zoth-webgen)
-[![License](https://img.shields.io/badge/license-Apache%202.0-e8c872?style=for-the-badge&logo=apache&logoColor=black)](LICENSE)
-[![Zero-Egress](https://img.shields.io/badge/security-Zero--Egress%20Air--Gapped-34d399?style=for-the-badge&logo=safari&logoColor=white)](https://github.com/NullAITech/zoth-studio-v2)
-[![Polyglot](https://img.shields.io/badge/exports-React%20%7C%20Astro%20%7C%20Svelte%20%7C%20Vue%20%7C%20HTML5-bd34fe?style=for-the-badge&logo=vuedotjs&logoColor=white)](https://github.com/NullAITech/zoth-webgen)
-[![Org](https://img.shields.io/badge/org-NullAI%20Tech-gold?style=for-the-badge&logo=github&logoColor=black)](https://github.com/NullAITech)
+<br />
 
-> **Describe a website in plain language. Select layout specs, preview live responsive UI in device frames, inspect deterministic AST token trees, and export polyglot code or standalone zero-dependency bundles.**
+<div align="center">
+  <a href="https://zoth.nullai.tech/tools/zoth-webgen"><img src="https://img.shields.io/badge/Zoth_QuickSite-Port_:8092-38BDF8?style=for-the-badge&logo=lightning&logoColor=black" alt="Port 8092" /></a>
+  <a href="https://zoth.nullai.tech/webgen"><img src="https://img.shields.io/badge/Main_Architect-Zoth_Bolt_(:5173)-D4AF37?style=for-the-badge&logo=sparkles&logoColor=black" alt="Zoth Bolt :5173" /></a>
+  <a href="https://nullai.tech"><img src="https://img.shields.io/badge/Engineered_by-Neal_Frazier_Tech-10B981?style=for-the-badge&logo=github&logoColor=black" alt="Neal Frazier Tech" /></a>
+</div>
 
----
+# ⚡ Zoth QuickSite Starter (`:8092`)
 
-## 🏛️ Overview
-
-**Zoth WebGen** is the official local-first autonomous website generator and component foundry developed by [NullAI Tech](https://nullai.tech) for [Zoth Studio v2](https://github.com/NullAITech/zoth-studio-v2) and [Zoth OS](https://github.com/NullAITech/zoth-os).
-
-Unlike conventional cloud-tethered website builders that transmit user data and proprietary design assets to remote servers, Zoth WebGen runs entirely within your sovereign local environment with **100% zero cloud egress**.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                   ZOTH WEBGEN AUTONOMOUS FOUNDRY                       │
-├─────────────────┬─────────────────┬──────────────────┬─────────────────┤
-│ 1. Spec Prompt  │ 2. Theme & Look │ 3. Engine Select │ 4. Live Preview │
-│ Natural lang /  │ Sovereign Gold, │ Fast WASM,       │ Desktop, Tablet │
-│ starter ideas   │ Cyberpunk,      │ Ollama Local AI, │ & Mobile iframe │
-│ & skill chips   │ Matrix, Minimal │ Triad Multi-Agent│ device frames   │
-├─────────────────┴─────────────────┴──────────────────┴─────────────────┤
-│ 5. Polyglot Exporter: React 19 + Tailwind, Astro 5, Svelte 5, Vue, HTML5│
-│ 6. Sovereign Deploy: Zero-Egress local loopback bundle or static zip   │
-└────────────────────────────────────────────────────────────────────────┘
-```
+> **Sub-Second Static Template & `@teknium` Shader Launcher — The Lightweight Companion to Zoth Bolt (`:5173`).**
 
 ---
 
-## ⚡ 6-Step Autonomous Creation Pipeline
+## 🏛️ Overview: Two-Speed Web Creation in Zoth Studio & ZothOS
 
-1. **Ideation & Natural Language Spec**:
-   - Choose from curated starter layout presets (SaaS Dashboard, Cyberpunk Portfolio, AI Swarm Console, Docs Hub, Solana Mint Deck, Biomorphic Neuro Shop) or articulate custom specifications.
-   - Attach targeted generation skills: *Visual Design, SEO / AEO Entity Graph, WCAG AAA Accessibility, 3D & Particle Motion, Small Business Conversion, Lead Generation Forms*.
+Within the NullAI ecosystem, web creation is split into two complementary engines:
 
-2. **Brand Identity & Aesthetic Tokens**:
-   - Calibrate name and layout aesthetics across 4 high-contrast themes:
-     - **Sovereign Imperial Gold** (`#D4AF37` / `#08080B`)
-     - **Cyberpunk Neon Cyan & Magenta** (`#00F0FF` / `#D946EF`)
-     - **Monospaced Matrix Terminal** (`#22C55E` / `#010A03`)
-     - **Editorial Minimalist Light** (`#0F172A` / `#FFFFFF`)
+| Engine | Loopback Port | Best Used For |
+| :--- | :---: | :--- |
+| **🚀 Zoth QuickSite Starter** *(this repo)* | **`:8092`** | **<1-second single-file landing pages**, curated template archetypes (`Sprig`, `Hatch`, `Hush`, `JWT Guard`, `AEO Studio`), `@teknium` 60fps shader toggling (`Braille`, `Dither`, `ASCII`, `Constellation`), and instant 1-click Netlify CDN publishing or `.HTML`/`.ZIP` download. |
+| **⚡ Zoth Bolt** (`~/NullAITech/bolt.diy`) | **`:5173`** | **Full-Stack AI & Motion Architect** (built on open-source `bolt.diy`) with in-browser Node.js WebContainers, 23+ Cloud LLMs, 9 Local CLI Agents, 6 Cinema Motion Templates, 200k+ SVG/Pixel-Art Assets, Live URL Deconstructor, and Visual Click-to-Edit Mode. |
 
-3. **Compiler Engine Selection**:
-   - **Fast WASM Isolate**: In-browser client-side deterministic AST synthesis (<25ms).
-   - **Local / Offline Ollama**: Runs against local quantized weights (`qwen2.5-coder`, `llama3.3`).
-   - **Multi-Agent Triad**: Tri-agent review team (Architect, UI Designer, Code Auditor).
+---
 
-4. **Live Interactive Sneak-Peek Preview**:
-   - Real-time DOM viewport rendering inside hardware-calibrated device frames:
-     - 📱 **Mobile Viewport** (`375px`)
-     - 📟 **Tablet Viewport** (`768px`)
-     - 💻 **Desktop Viewport** (`100%`)
-   - Interactive prompt iteration: Want a change? Type your tweak and watch updates re-render instantly.
+## ✨ Key Features of Zoth QuickSite Starter (`:8092`)
 
-5. **Polyglot Code Exporter**:
-   - Instant conversion into 5 production-grade runtimes:
-     - **React 19 + Tailwind CSS**
-     - **Astro 5 MPA** (Zero-JS static HTML + islands)
-     - **Svelte 5 Runes**
-     - **Vue 3.4 Composition API**
-     - **Zero-JS Pure HTML5 / CSS3**
-
-6. **Deterministic AST & Bundle Sealing**:
-   - Cryptographic AST validation hash seal.
-   - Standalone single-file HTML bundle export with inline SVG, responsive media queries, and dark/light mode toggles.
+1. **Instant <50ms Synthesis**: Zero external API keys required — generates complete, self-contained HTML5 + SVG + Canvas shader bundles deterministically.
+2. **Curated High-Craft Archetypes**:
+   - **Sprig Neighborhood Pantry** (15-minute organic produce & cold-pressed tonics with animated SVG courier ETA ring)
+   - **Hatch Late-Night Bento & Ramen** (Thermal-locked hot delivery storefront)
+   - **Hush Reserve Spirits Cellar** (Small-batch spirits with 1-click 21+ demo unlock)
+   - **Sovereign Developer Micro-SaaS** (`JWT Guard`, `AEO Graph Studio`, `Regex Droid`)
+3. **4 `@teknium` Uncommon Web Shaders**:
+   - `braille` (`U+2800` Unicode Braille Wave)
+   - `dither` (Bayer 4x4 Ordered Dither)
+   - `ascii` (Kinetic ASCII Matrix)
+   - `constellation` (Interactive Particle Mesh)
+4. **1-Click Live Netlify Deploy & Handoff to Zoth Bolt (`:5173`)**:
+   - Publish directly to a live `https://*.netlify.app` URL via `/api/deploy-netlify`, download standalone `.HTML` / `.ZIP` bundles, or escalate to **Zoth Bolt (`:5173`)** for multi-file full-stack editing.
 
 ---
 
 ## 🚀 Quick Start
 
-### Option 1: Standalone Web Interface
-Open `index.html` in any modern web browser or serve locally:
-
 ```bash
-# Clone the repository
-git clone https://github.com/NullAITech/zoth-webgen.git
-cd zoth-webgen
-
-# Launch local preview server
-npx serve .
-# or
-python3 -m http.server 8080
-```
-
-### Option 2: Run via Zoth CLI
-If you have [Zoth Studio](https://github.com/NullAITech/zoth-studio-v2) installed:
-
-```bash
-npx zoth pull zoth-webgen
-zoth webgen "Dark portfolio for an AI security researcher" --theme=cyberpunk --framework=react
-```
-
-### Option 3: Python Automation Engine & Testing
-```bash
-python3 webgen_engine.py --template=saas-dashboard --out=./dist/index.html
-
-# Lock a studio catalog preset before the files are written.
-python3 webgen_engine.py \
-  --preset=Hampton-Roads-Lawn-Care \
-  --stack=html \
-  --site-url=https://lawns.example.com \
-  --project=./dist/lawns
-
-# Full project: HTML, Astro, React, or React + MUI.
-# Writes Netlify config, robots, sitemap, llms.txt, WebMCP, a local MCP server, and a WebGPU path.
-python3 webgen_engine.py \
-  --stack=astro \
-  --template=documentation-hub \
-  --theme=minimal \
-  --name="Northwind Docs" \
-  --site-url=https://docs.example.com \
-  --project=./dist/northwind
-
-# Run automated test suite
-python3 -m pytest -v
-```
-
-### Option 4: Model Context Protocol (MCP) for Autonomous AI Agents
-Zoth WebGen exports a zero-egress Model Context Protocol (MCP) JSON-RPC 2.0 stdio server. AI agents (Claude Code, Cursor, Hermes Agent, Cline) can generate sovereign websites programmatically:
-
-```json
-{
-  "mcpServers": {
-    "zoth-webgen": {
-      "command": "python3",
-      "args": ["/path/to/zoth-webgen/mcp_server.py"],
-      "env": {
-        "ZOTH_ZERO_EGRESS": "true"
-      }
-    }
-  }
-}
-```
-
-#### Available MCP Endpoints:
-- `webgen_list_templates`: Catalog of layout templates.
-- `webgen_generate_site`: Write one template's HTML file.
-- `webgen_generate_master_artifacts`: Write the prompt, instructions, blueprint, and llms.txt notes.
-- `webgen_compile_project`: Compile `html`, `astro`, `react`, or `react-mui` with the search and agent files, then audit the result.
-- `webgen_audit_project`: Re-score a directory produced by the compiler.
-
-Stacks share one document: semantic HTML, a CSS file, deferred JavaScript, Netlify headers, `robots.txt` (Google, Bing, Perplexity), `sitemap.xml`, schema.org `@graph`, `llms.txt`, WebMCP at `/.well-known/webmcp.json`, a stdio MCP server at `mcp/server.py`, and a WebGPU canvas that paints only when an adapter exists. Google and Bing verification tokens are optional `--google-verify` and `--bing-verify` flags.
-
----
-
-## 📦 Directory Structure
-
-```
-zoth-webgen/
-├── index.html            # Standalone interactive WebGen Studio UI
-├── webgen_engine.py      # Universal Python site generation engine
-├── foundry/craft.py      # Family palettes, ledes, plates, and button labels
-├── .cursor/skills/zoth-webgen-craft/SKILL.md
-├── package.json          # Node.js project manifest & scripts
-├── LICENSE               # Apache 2.0 License
-└── README.md             # Documentation & specifications
+cd ~/NullAITech/zoth-webgen
+python3 server.py --port 8092
+# Open http://127.0.0.1:8092
 ```
 
 ---
 
-## 🛡️ Sovereign Ecosystem Integration
-
-Zoth WebGen is engineered to operate harmoniously within the NullAI Tech ecosystem:
-
-- **[Zoth Studio v2](https://github.com/NullAITech/zoth-studio-v2)**: The flagship air-gapped sovereign development studio and operator cockpit.
-- **[Zoth OS](https://github.com/NullAITech/zoth-os)**: Sovereign Linux operating system with dual Kali + Parrot parity, offline AI tools, and Tor Ghostmode.
-- **[Polyglot Framework Exporter](https://github.com/NullAITech/polyglot-framework-exporter)**: React/JSX AST compiler and multi-framework transpiler.
-- **[Neuro-Memory Daemon](https://github.com/NullAITech/neuro-memory-daemon)**: STDP synaptic memory for cross-session design token retention.
-
----
-
-## 📄 License
-
-Released under the **Apache License 2.0**. Free for personal, commercial, and sovereign air-gapped deployments. Maintained by [NullAI Tech](https://github.com/NullAITech).
+<div align="center">
+  <sub>Engineered by <b>Neal Frazier Tech</b> (<a href="https://github.com/1nc0gn30">@1nc0gn30</a>) &bull; <a href="https://nullai.tech">NullAI Platform</a> &bull; <a href="https://zoth.nullai.tech">Zoth Studio v2</a></sub>
+</div>
