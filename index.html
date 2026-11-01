@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zoth QuickSite Starter — Simple Static Template &amp; Netlify Launcher</title>
+  <title>Zoth QuickSite Starter — Simple Static Template & Netlify Launcher</title>
   <meta name="description" content="Simple 3-step static page starter. Pick a template, preview live, and download HTML/ZIP or deploy to Netlify." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,7 +76,57 @@
       min-height: calc(100vh - 64px);
     }
     @media (max-width: 960px) {
-      .workspace { grid-template-columns: 1fr; min-height: auto; }
+      .workspace { grid-template-columns: minmax(0, 1fr); min-height: auto; }
+    }
+    html[data-theme="light"] {
+      --bg: #F7F4EC;
+      --surface: #FFFDF8;
+      --surface-elevated: #EFECE6;
+      --border: rgba(138, 109, 27, 0.25);
+      --gold: #8A6D1B;
+      --gold-light: #6B5310;
+      --text: #141418;
+      --text-muted: #5A5864;
+    }
+    html[data-theme="light"] body, html[data-theme="light"] header {
+      background: #F7F4EC !important;
+      color: #141418 !important;
+    }
+    html[data-theme="light"] h1, html[data-theme="light"] h2 { color: #141418 !important; }
+    html[data-theme="light"] .link-btn, html[data-theme="light"] .badge {
+      color: #6B5310 !important;
+      border-color: rgba(138, 109, 27, 0.45) !important;
+      background: rgba(138, 109, 27, 0.1) !important;
+    }
+    html[data-theme="light"] .chip {
+      color: #3A3842 !important;
+      border-color: rgba(138, 109, 27, 0.28) !important;
+    }
+    html[data-theme="light"] .chip.active {
+      color: #5C4509 !important;
+      border-color: #8A6D1B !important;
+      background: rgba(138, 109, 27, 0.16) !important;
+      font-weight: 700;
+    }
+    html[data-theme="light"] .btn-outline {
+      color: #141418 !important;
+      border-color: rgba(20, 20, 24, 0.25) !important;
+      background: #F4F1EA !important;
+    }
+    html[data-theme="light"] .status-box {
+      color: #065F46 !important;
+      background: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(5, 150, 105, 0.4) !important;
+    }
+    html[data-theme="light"] .card, html[data-theme="light"] .preview-pane {
+      background: #FFFDF8 !important;
+      color: #141418 !important;
+      border-color: rgba(138, 109, 27, 0.25) !important;
+    }
+    html[data-theme="light"] input, html[data-theme="light"] select, html[data-theme="light"] textarea {
+      background: #F4F1EA !important;
+      color: #141418 !important;
+      border-color: rgba(138, 109, 27, 0.3) !important;
     }
     .card {
       background: var(--surface);
@@ -191,14 +241,22 @@
   </style>
 </head>
 <body>
+
+<div id="zoth-coffee-support-bar" style="background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(212,175,55,0.14)); border-bottom: 1px solid rgba(212,175,55,0.35); padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; z-index: 9999;">
+  <span style="color: #10B981; font-weight: 800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS</span>
+  <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" style="background: #D4AF37; color: #08080B; padding: 4px 12px; border-radius: 6px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">☕ Buy Us a Coffee (Stripe)</a>
+  <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="if(navigator.clipboard){navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');this.textContent='✓ Copied GG2eQb...dXoK!';}" style="background: rgba(20,241,149,0.15); color: #14F195; border: 1px solid rgba(20,241,149,0.45); padding: 4px 12px; border-radius: 6px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">◎ Solana Tip (GG2e...dXoK)</a>
+</div>
+
   <header>
     <div class="brand">
       <span class="badge">SIMPLE STARTER</span>
       <h1>Zoth QuickSite Starter</h1>
     </div>
     <div class="header-links">
+      <button id="themeToggleBtn" type="button" class="link-btn" onclick="toggleLightDarkTheme()" style="cursor:pointer;">☀️ Light Mode</button>
       <a class="link-btn" href="http://127.0.0.1:5173" target="_blank" rel="noopener">⚡ Open Zoth Bolt (Main Full-Stack AI Architect :5173) ↗</a>
-      <a class="link-btn" href="http://127.0.0.1:3000/webgen" target="_blank" rel="noopener">Studio /webgen ↗</a>
+      <a class="link-btn" href="http://127.0.0.1:3000/tools/zoth-webgen" target="_blank" rel="noopener">Studio /zoth-webgen ↗</a>
     </div>
   </header>
 
@@ -276,6 +334,13 @@
   </main>
 
   <script>
+    function toggleLightDarkTheme() {
+      const root = document.documentElement;
+      const isLight = root.getAttribute('data-theme') === 'light';
+      root.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isLight ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
     let currentHtml = '';
 
     async function initTemplates() {

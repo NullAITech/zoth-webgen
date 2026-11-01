@@ -8,7 +8,7 @@
   <a href="https://zoth.nullai.tech/tools/zoth-webgen"><img src="https://img.shields.io/badge/Zoth_QuickSite-Port_:8092-38BDF8?style=for-the-badge&logo=lightning&logoColor=black" alt="Port 8092" /></a>
   <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X"><img src="https://img.shields.io/badge/☕_Buy_Us_a_Coffee-Stripe-D4AF37?style=for-the-badge" alt="Stripe Coffee" /></a>
   <a href="https://zoth.nullai.tech/tools/zoth-webgen"><img src="https://img.shields.io/badge/Solana-Tip_Wallet-14F195?style=for-the-badge&logo=solana&logoColor=black" alt="Solana Tip" /></a>
-  <a href="https://nullai.tech"><img src="https://img.shields.io/badge/Engineered_by-Neal_Frazier_Tech-10B981?style=for-the-badge&logo=github&logoColor=black" alt="Neal Frazier Tech" /></a>
+  <a href="https://nullai.tech"><img src="https://img.shields.io/badge/Engineered_by-Neal_Frazier_Tech-10B981?style=for-the-badge&logo=github&logoColor=black" alt="1nc0gn30 • NullAI" /></a>
 </div>
 
 # ⚡ Zoth QuickSite Starter (`:8092`)
@@ -83,5 +83,5 @@ python3 server.py --port 8092
 ---
 
 <div align="center">
-  <sub>Engineered by <b>Neal Frazier Tech</b> (<a href="https://github.com/1nc0gn30">@1nc0gn30</a>) &bull; <a href="https://nullai.tech">NullAI Platform</a> &bull; <a href="https://zoth.nullai.tech">Zoth Studio v2</a></sub>
+  <sub>Engineered by <b>1nc0gn30 • NullAI</b> (<a href="https://github.com/1nc0gn30">@1nc0gn30</a>) &bull; <a href="https://nullai.tech">NullAI Platform</a> &bull; <a href="https://zoth.nullai.tech">Zoth Studio v2</a></sub>
 </div>
