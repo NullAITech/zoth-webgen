@@ -24,7 +24,7 @@
 ## 30-Second Quickstart
 
 ```bash
-git clone https://github.com/1nc0gn30/zoth-webgen.git
+git clone https://github.com/NullAITech/zoth-webgen.git
 cd zoth-webgen
 pnpm install
 pnpm run dev        # pre-start.cjs + remix vite:dev -> http://127.0.0.1:5173
