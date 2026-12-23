@@ -314,14 +314,14 @@ export const PROMPT_PRESETS: PromptPreset[] = [
     group: 'zoth',
     badge: 'v3.2',
     prompt:
-      'If you mention Zoth OS, link https://zothos.nullai.tech and the v3.2.0 ISO. Live users are zoth, azoth, and root. Password zoth. Do not say the live user is neo.',
+      'If you mention Zoth OS, link https://zoth.tech/os and the v3.2.0 ISO. Live users are zoth, azoth, and root. Password zoth. Do not say the live user is neo.',
   },
   {
     id: 'zoth-studio-cta',
     label: 'Studio CTA',
     group: 'zoth',
     prompt:
-      'Primary product CTA for Zoth OS is https://zothos.nullai.tech. Companion studio is https://zoth.nullai.tech. Do not invent a second Product Hunt listing.',
+      'Primary product CTA for Zoth OS is https://zoth.tech/os. Companion studio is https://zoth.tech. Do not invent a second Product Hunt listing.',
   },
   {
     id: 'zoth-no-paywall',

@@ -116,7 +116,7 @@ async function handleUrlBlueprint(rawUrl: string): Promise<UrlBlueprintResult> {
     const res = await fetch(targetUrl, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'ZothBolt-Architect/3.0 (+https://zoth.nullai.tech)',
+        'User-Agent': 'ZothBolt-Architect/3.0 (+https://zoth.tech)',
         Accept: 'text/html,application/xhtml+xml',
       },
     });
@@ -151,7 +151,7 @@ async function handleUrlBlueprint(rawUrl: string): Promise<UrlBlueprintResult> {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const urlObj = new URL(request.url);
-  const target = urlObj.searchParams.get('url') || 'https://zoth.nullai.tech';
+  const target = urlObj.searchParams.get('url') || 'https://zoth.tech';
   const result = await handleUrlBlueprint(target);
 
   return json(result, {
@@ -174,7 +174,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   const body = (await request.json().catch(() => ({}))) as { url?: string };
-  const target = body.url || 'https://zoth.nullai.tech';
+  const target = body.url || 'https://zoth.tech';
   const result = await handleUrlBlueprint(target);
 
   return json(result, {

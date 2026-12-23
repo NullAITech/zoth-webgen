@@ -21,14 +21,14 @@ theme:
   icon:
     repo: fontawesome/brands/github
 repo_name: zoth-webgen
-repo_url: https://github.com/1nc0gn30/zoth-webgen
+repo_url: https://github.com/NullAITech/zoth-webgen
 edit_uri: ''
 
 extra:
   generator: false
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/1nc0gn30/zoth-webgen
+      link: https://github.com/NullAITech/zoth-webgen
       name: 1nc0gn30 • NullAI on GitHub
     - icon: fontawesome/brands/x-twitter
       link: https://x.com/1nc0gn30

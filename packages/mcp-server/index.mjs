@@ -265,7 +265,7 @@ const TOOLS = [
       properties: {
         url: {
           type: 'string',
-          description: 'Live website URL to analyze and remix (e.g. "https://linear.app", "https://zoth.nullai.tech").',
+          description: 'Live website URL to analyze and remix (e.g. "https://linear.app", "https://zoth.tech").',
         },
       },
       required: ['url'],
@@ -437,7 +437,7 @@ async function handleToolCall(name, args) {
       const res = await fetch(`${WEBGEN_BASE_URL}/api/zoth/url-blueprint`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: args.url || 'https://zoth.nullai.tech' }),
+        body: JSON.stringify({ url: args.url || 'https://zoth.tech' }),
       });
       const data = await res.json();
       return JSON.stringify(data, null, 2);

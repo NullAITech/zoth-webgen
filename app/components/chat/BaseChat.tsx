@@ -662,16 +662,16 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                     </a>
                     <span>•</span>
                     <a
-                      href="https://zothos.nullai.tech"
+                      href="https://zoth.tech/os"
                       target="_blank"
                       rel="noreferrer"
                       className="hover:text-bolt-elements-textSecondary transition-colors"
                     >
-                      zothos.nullai.tech
+                      zoth.tech/os
                     </a>
                     <span>•</span>
                     <a
-                      href="https://zoth.nullai.tech"
+                      href="https://zoth.tech"
                       target="_blank"
                       rel="noreferrer"
                       className="hover:text-bolt-elements-textSecondary transition-colors"

@@ -125,7 +125,7 @@ export const AssetVaultModal: React.FC<AssetVaultModalProps> = ({ isOpen, onClos
   const [diceSeed, setDiceSeed] = useState('ZothBolt');
 
   // URL Clone & Blueprint state
-  const [cloneUrl, setCloneUrl] = useState('https://zoth.nullai.tech');
+  const [cloneUrl, setCloneUrl] = useState('https://zoth.tech');
   const [cloning, setCloning] = useState(false);
   const [blueprint, setBlueprint] = useState<UrlBlueprintData | null>(null);
 
@@ -343,7 +343,7 @@ export const AssetVaultModal: React.FC<AssetVaultModalProps> = ({ isOpen, onClos
                     type="text"
                     value={cloneUrl}
                     onChange={(e) => setCloneUrl(e.target.value)}
-                    placeholder="https://linear.app or https://zoth.nullai.tech..."
+                    placeholder="https://linear.app or https://zoth.tech..."
                     className="flex-1 min-w-[220px] px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-white text-xs font-mono"
                   />
                   <button

@@ -17,7 +17,7 @@ I am Zoth Bolt, the primary full-stack AI & motion architect inside ZothOS and Z
 export const DEFAULT_WEBGEN_MEMORY = `# Memory of Zoth Bolt
 
 - Engine: Zoth Bolt on 127.0.0.1:5173 (built on open-source bolt.diy, supercharged for Zoth Studio & ZothOS), folder ~/NullAITech/bolt.diy.
-- Family: ZothOS site zothos.nullai.tech, Zoth Studio zoth.nullai.tech / :3000, Zoth QuickSite Starter :8092, Zoth Civilization :9393, Zoth Memory :8094/#everywhere.
+- Family: ZothOS site zoth.tech/os, Zoth Studio zoth.tech / :3000, Zoth QuickSite Starter :8092, Zoth Civilization :9393, Zoth Memory :8094/#everywhere.
 - Default stack: Vite + React 19, gold foundry, Space Grotesk + Inter, 6 motion edit templates, and 200k+ free vector/pixel-art assets.
 - Follow-ups edit the live site. They do not scaffold a second project.
 

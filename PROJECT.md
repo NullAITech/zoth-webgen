@@ -2,7 +2,7 @@
 
 Zoth WebGen Foundry is engineered by 1nc0gn30 (@1nc0gn30) as part of the sovereign NullAI platform ecosystem.
 
-> **Engineering Roadmap**: Tracked in the [NullAI Platform Hub](https://nullai.tech) and GitHub repository [1nc0gn30/zoth-webgen](https://github.com/1nc0gn30/zoth-webgen).
+> **Engineering Roadmap**: Tracked in the [NullAI Platform Hub](https://nullai.tech) and GitHub repository [1nc0gn30/zoth-webgen](https://github.com/NullAITech/zoth-webgen).
 
 Here's how we structure long-term vision, mid-term capabilities of the software, and short-term improvements.
 
